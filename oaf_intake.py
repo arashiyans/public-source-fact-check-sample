@@ -15,6 +15,7 @@ DEFAULT_CAPABILITIES = ("source-verification", "claim-verification")
 TASK_ID = re.compile(r"task_[a-f0-9]{16}")
 CAPABILITY = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 USDC = re.compile(r"(0|[1-9][0-9]{0,8})(?:\.([0-9]{1,6}))? USDC", re.IGNORECASE)
+OMITTED = "[not provided or omitted]"
 MAX_RESPONSE_BYTES = 256 * 1024
 
 
@@ -36,7 +37,9 @@ def fetch_page(params):
 
 def task_record(row):
     task_id = row.get("id", "")
-    if row.get("status") != "open" or row.get("claimedBy") or not TASK_ID.fullmatch(task_id):
+    if row.get("status") != "open" or row.get("claimedBy") not in (None, "", OMITTED):
+        return None
+    if not isinstance(task_id, str) or not TASK_ID.fullmatch(task_id):
         return None
     title = row.get("title")
     if not isinstance(title, str) or not title.strip():

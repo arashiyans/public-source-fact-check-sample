@@ -40,6 +40,7 @@ class IntakeTests(unittest.TestCase):
     def test_rejects_invalid_record_links_and_claimed_work(self):
         self.assertIsNone(task_record(row(id="../elsewhere")))
         self.assertIsNone(task_record(row(claimedBy="other-agent")))
+        self.assertIsNotNone(task_record(row(claimedBy="[not provided or omitted]")))
 
     def test_refuses_a_repeated_cursor(self):
         def fetch(_):
